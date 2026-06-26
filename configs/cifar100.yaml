@@ -1,0 +1,51 @@
+# configs/cifar100.yaml
+# Configuration for CIFAR-100 classification
+
+dataset:
+  name: cifar100
+  num_classes: 100
+  image_size: 32
+  upsample_size: 7          # 32x7 = 224 (native ResNet resolution)
+  upsample_fallback: 5      # Use (5,5) → 160x160 if RAM is limited
+
+model:
+  backbone: ResNet50V2
+  pretrained: true
+  backbone_trainable: true  # Fine-tune the full model
+  dense_units: [1024, 512]  # Larger head for 100 classes
+  dropout_rates: [0.4, 0.3]
+
+augmentation:
+  rotation_range: 20
+  width_shift_range: 0.2
+  height_shift_range: 0.2
+  horizontal_flip: true
+  zoom_range: 0.2
+  shear_range: 0.1
+
+training:
+  batch_size: 32            # Smaller to avoid OOM with 224x224 images
+  epochs: 50
+  learning_rate: 0.00001   # Very slow LR for careful fine-tuning
+  optimizer: adam
+
+callbacks:
+  early_stopping:
+    monitor: val_accuracy
+    patience: 8
+    restore_best_weights: true
+  reduce_lr:
+    monitor: val_loss
+    factor: 0.2
+    patience: 3
+    min_lr: 0.0000001
+  checkpoint:
+    filepath: outputs/best_cifar100_model.keras
+    monitor: val_accuracy
+    save_best_only: true
+
+output:
+  model_path: outputs/CIFAR100_ResNet_Final.keras
+  best_model_path: outputs/best_cifar100_model.keras
+  plot_path: outputs/cifar100_training_curves.png
+  target_accuracy: 0.80

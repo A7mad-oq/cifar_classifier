@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "cifar-classifier"
+version = "1.0.0"
+description = "CIFAR-10 / CIFAR-100 image classification using ResNet50V2 Transfer Learning"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Ahmad Aloqdeh" }]
+requires-python = ">=3.9"
+
+keywords = ["deep-learning", "image-classification", "cifar", "resnet", "transfer-learning"]
+
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "tensorflow>=2.12,<3.0",
+    "scikit-learn>=1.3",
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.1",
+    "black>=23.0",
+]
+
+[project.scripts]
+train-cifar10  = "cifar_classifier.scripts.train_cifar10:main"
+train-cifar100 = "cifar_classifier.scripts.train_cifar100:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# --- Ruff (linting) ---
+[tool.ruff]
+line-length = 99
+select = ["E", "F", "I", "N", "W", "UP"]
+
+# --- Black (formatting) ---
+[tool.black]
+line-length = 99
+target-version = ["py39"]
+
+# --- pytest ---
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts   = "-v --tb=short"

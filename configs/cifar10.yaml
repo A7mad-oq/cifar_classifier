@@ -1,0 +1,44 @@
+# configs/cifar10.yaml
+# Configuration for CIFAR-10 classification
+
+dataset:
+  name: cifar10
+  num_classes: 10
+  image_size: 32
+  upsample_size: 3          # 32x3 = 96 (minimum for ResNet)
+
+model:
+  backbone: ResNet50V2
+  pretrained: true
+  backbone_trainable: true  # Fine-tune the full model
+  dense_units: 256
+  dropout_rate: 0.5
+
+augmentation:
+  rotation_range: 15
+  width_shift_range: 0.1
+  height_shift_range: 0.1
+  horizontal_flip: true
+  zoom_range: 0.1
+
+training:
+  batch_size: 64
+  epochs: 40
+  learning_rate: 0.0001     # Low LR to preserve ImageNet weights
+  optimizer: adam
+
+callbacks:
+  early_stopping:
+    monitor: val_accuracy
+    patience: 10
+    restore_best_weights: true
+  reduce_lr:
+    monitor: val_loss
+    factor: 0.2
+    patience: 3
+    min_lr: 0.000001
+
+output:
+  model_path: outputs/CIFAR10_ResNet_Final.keras
+  plot_path: outputs/cifar10_training_curves.png
+  target_accuracy: 0.90
